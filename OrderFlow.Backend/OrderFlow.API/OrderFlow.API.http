@@ -1,0 +1,27 @@
+@OrderFlow.API_HostAddress = http://localhost:5242
+
+### Get all orders
+GET {{OrderFlow.API_HostAddress}}/api/orders
+Accept: application/json
+
+### Create a new order
+POST {{OrderFlow.API_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Jane Doe",
+  "customerEmail": "jane.doe@example.com",
+  "items": [
+    {
+      "productName": "Mechanical Keyboard",
+      "quantity": 2,
+      "unitPrice": 125.50
+    }
+  ]
+}
+
+### Get order by ID (replace with returned ID)
+GET {{OrderFlow.API_HostAddress}}/api/orders/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+###

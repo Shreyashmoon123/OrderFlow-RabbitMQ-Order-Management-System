@@ -1,0 +1,119 @@
+.error-banner {
+  margin-bottom: 1.25rem;
+}
+
+.error-banner p {
+  margin-top: 0.2rem;
+}
+
+.error-list {
+  margin: 0.45rem 0 0 1.2rem;
+  padding: 0;
+}
+
+.section-card {
+  margin-bottom: 1.25rem;
+}
+
+.customer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.items-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(96px, 0.75fr) minmax(130px, 1fr) minmax(130px, 0.9fr) auto;
+  gap: 0.85rem;
+  align-items: start;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.line-total-value {
+  padding: 0.58rem 0;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.item-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.35rem;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+  flex-wrap: wrap;
+}
+
+.summary-meta {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.grand-total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.grand-total-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.grand-total-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .item-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .item-product {
+    grid-column: 1 / -1;
+  }
+
+  .action-spacer {
+    display: none;
+  }
+
+  .item-action {
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .customer-grid {
+    grid-template-columns: 1fr;
+  }
+}

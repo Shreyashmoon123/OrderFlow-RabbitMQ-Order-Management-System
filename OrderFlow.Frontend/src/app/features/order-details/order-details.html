@@ -1,0 +1,178 @@
+<section>
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb">
+        <a routerLink="/orders" class="order-link">Orders</a>
+        <span class="muted">/</span>
+        <span class="muted mono">{{ order()?.orderNumber ?? 'Order Details' }}</span>
+      </div>
+      <h1 class="page-title">
+        {{ order()?.orderNumber ?? 'Order Details' }}
+      </h1>
+      <p class="page-subtitle">Track order fulfillment status and line item breakdown.</p>
+    </div>
+
+    <div class="page-actions">
+      <a routerLink="/orders" class="btn btn-secondary">Back to Orders</a>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="loading() || refreshing()"
+        (click)="refresh()">
+        @if (refreshing()) {
+          <span class="spinner spinner-sm" aria-hidden="true"></span>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </svg>
+        }
+        <span>Refresh Status</span>
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="card">
+      <div class="state-box">
+        <div class="spinner" role="status" aria-label="Loading order details"></div>
+        <div class="state-description">Loading order details...</div>
+      </div>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="card">
+      <div class="state-box">
+        <div class="state-title">
+          {{ errorStatus() === 404 ? 'Order not found' : 'Unable to load order' }}
+        </div>
+        <p class="state-description">{{ errorMessage() }}</p>
+        <div class="page-actions">
+          <a routerLink="/orders" class="btn btn-secondary btn-sm">Back to Orders</a>
+          @if (errorStatus() !== 404) {
+            <button type="button" class="btn btn-primary btn-sm" (click)="refresh()">Retry</button>
+          }
+        </div>
+      </div>
+    </div>
+  } @else if (order(); as currentOrder) {
+    <div class="card section-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Order Status Progression</h2>
+          <p class="card-subtitle">{{ statusMeta()?.description }}</p>
+        </div>
+        <div class="status-header-right">
+          @if (autoRefreshing()) {
+            <span class="polling-chip">
+              <span class="spinner spinner-sm" aria-hidden="true"></span>
+              Auto-checking status
+            </span>
+          }
+          <app-status-badge [status]="currentOrder.status" />
+        </div>
+      </div>
+
+      <div class="card-body">
+        @if (isTerminalFailure()) {
+          <div class="alert alert-error failure-banner" role="alert">
+            <div>
+              <strong>Order {{ statusMeta()?.label }}</strong>
+              <p>{{ statusMeta()?.description }}</p>
+            </div>
+          </div>
+        }
+
+        <div class="stepper" role="list" aria-label="Order progress">
+          @for (step of progressSteps(); track step.status; let last = $last) {
+            <div class="step" [class]="'step step-' + step.state" role="listitem">
+              <div class="step-track">
+                <div class="step-circle" aria-hidden="true">
+                  @if (step.state === 'completed') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                      <path d="m5 12.5 4.5 4.5L19 7.5" />
+                    </svg>
+                  } @else if (step.state === 'active') {
+                    <span class="active-dot"></span>
+                  } @else {
+                    <span class="step-num">{{ step.status }}</span>
+                  }
+                </div>
+                @if (!last) {
+                  <div class="step-line" [class.done]="step.state === 'completed'"></div>
+                }
+              </div>
+              <div class="step-content">
+                <div class="step-label">{{ step.label }}</div>
+                <div class="step-desc">{{ step.description }}</div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="meta-grid section-card">
+      <div class="card card-body meta-card">
+        <div class="meta-label">Customer Name</div>
+        <div class="meta-value">{{ currentOrder.customerName }}</div>
+      </div>
+
+      <div class="card card-body meta-card">
+        <div class="meta-label">Customer Email</div>
+        <div class="meta-value">{{ currentOrder.customerEmail }}</div>
+      </div>
+
+      <div class="card card-body meta-card">
+        <div class="meta-label">Order Date</div>
+        <div class="meta-value">{{ currentOrder.createdAt | date:'medium' }}</div>
+      </div>
+
+      <div class="card card-body meta-card">
+        <div class="meta-label">Total Amount</div>
+        <div class="meta-value meta-total mono">
+          {{ currentOrder.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Order Items</h2>
+          <p class="card-subtitle">{{ currentOrder.items.length }} line item(s)</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product Name</th>
+              <th class="text-right">Quantity</th>
+              <th class="text-right">Unit Price</th>
+              <th class="text-right">Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of currentOrder.items; track item.id) {
+              <tr>
+                <td><strong>{{ item.productName }}</strong></td>
+                <td class="text-right mono">{{ item.quantity }}</td>
+                <td class="text-right mono">{{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td class="text-right mono"><strong>{{ item.lineTotal | currency:'INR':'symbol':'1.2-2' }}</strong></td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" class="text-right total-footer-label">Order Total</td>
+              <td class="text-right mono total-footer-value">
+                {{ currentOrder.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  }
+</section>

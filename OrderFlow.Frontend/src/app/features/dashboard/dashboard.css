@@ -1,0 +1,102 @@
+.error-banner {
+  margin-bottom: 1.25rem;
+}
+
+.error-banner p {
+  margin-top: 0.2rem;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.kpi-card {
+  padding: 1.2rem 1.3rem;
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.kpi-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.kpi-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kpi-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.kpi-blue {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.kpi-amber {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.kpi-orange {
+  color: var(--processing);
+  background: var(--processing-soft);
+}
+
+.kpi-green {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.kpi-red {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.kpi-value {
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-top: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-currency {
+  font-size: 1.55rem;
+}
+
+.kpi-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+@media (max-width: 1100px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,175 @@
+<section>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Create Order</h1>
+      <p class="page-subtitle">Enter customer details and add one or more line items. Orders are queued asynchronously via RabbitMQ.</p>
+    </div>
+    <div class="page-actions">
+      <a routerLink="/orders" class="btn btn-secondary">Back to Orders</a>
+    </div>
+  </div>
+
+  @if (serverError()) {
+    <div class="alert alert-error error-banner" role="alert">
+      <div>
+        <strong>Unable to create order</strong>
+        <p>{{ serverError() }}</p>
+        @if (serverFieldErrors().length > 0) {
+          <ul class="error-list">
+            @for (msg of serverFieldErrors(); track msg) {
+              <li>{{ msg }}</li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="card section-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Customer Information</h2>
+          <p class="card-subtitle">Order confirmation and ownership details</p>
+        </div>
+      </div>
+
+      <div class="card-body customer-grid">
+        <div>
+          <label for="customerName" class="form-label">Customer Name *</label>
+          <input
+            id="customerName"
+            type="text"
+            class="form-control"
+            placeholder="e.g., Jane Doe"
+            formControlName="customerName"
+            [class.invalid]="isControlInvalid(form.get('customerName'))" />
+          @if (isControlInvalid(form.get('customerName'))) {
+            <div class="field-error">{{ getFieldError(form.get('customerName'), 'Customer name') }}</div>
+          }
+        </div>
+
+        <div>
+          <label for="customerEmail" class="form-label">Customer Email *</label>
+          <input
+            id="customerEmail"
+            type="email"
+            class="form-control"
+            placeholder="e.g., jane.doe@example.com"
+            formControlName="customerEmail"
+            [class.invalid]="isControlInvalid(form.get('customerEmail'))" />
+          @if (isControlInvalid(form.get('customerEmail'))) {
+            <div class="field-error">{{ getFieldError(form.get('customerEmail'), 'Customer email') }}</div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="card section-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Order Items</h2>
+          <p class="card-subtitle">Add products with quantity and unit price</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="addItem()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>Add Item</span>
+        </button>
+      </div>
+
+      <div class="card-body items-body" formArrayName="items">
+        @for (itemGroup of itemsArray.controls; track itemGroup; let i = $index) {
+          <div class="item-row" [formGroupName]="i">
+            <div class="item-product">
+              <label [for]="'productName-' + i" class="form-label">Product Name *</label>
+              <input
+                [id]="'productName-' + i"
+                type="text"
+                class="form-control"
+                placeholder="e.g., Mechanical Keyboard"
+                formControlName="productName"
+                [class.invalid]="isControlInvalid(itemGroup.get('productName'))" />
+              @if (isControlInvalid(itemGroup.get('productName'))) {
+                <div class="field-error">{{ getFieldError(itemGroup.get('productName'), 'Product name') }}</div>
+              }
+            </div>
+
+            <div class="item-qty">
+              <label [for]="'quantity-' + i" class="form-label">Quantity *</label>
+              <input
+                [id]="'quantity-' + i"
+                type="number"
+                min="1"
+                step="1"
+                class="form-control mono"
+                formControlName="quantity"
+                [class.invalid]="isControlInvalid(itemGroup.get('quantity'))" />
+              @if (isControlInvalid(itemGroup.get('quantity'))) {
+                <div class="field-error">{{ getFieldError(itemGroup.get('quantity'), 'Quantity') }}</div>
+              }
+            </div>
+
+            <div class="item-price">
+              <label [for]="'unitPrice-' + i" class="form-label">Unit Price (INR) *</label>
+              <input
+                [id]="'unitPrice-' + i"
+                type="number"
+                min="0.01"
+                step="0.01"
+                placeholder="0.00"
+                class="form-control mono"
+                formControlName="unitPrice"
+                [class.invalid]="isControlInvalid(itemGroup.get('unitPrice'))" />
+              @if (isControlInvalid(itemGroup.get('unitPrice'))) {
+                <div class="field-error">{{ getFieldError(itemGroup.get('unitPrice'), 'Unit price') }}</div>
+              }
+            </div>
+
+            <div class="item-total">
+              <span class="form-label">Line Total</span>
+              <div class="line-total-value mono">
+                {{ getLineTotal(i) | currency:'INR':'symbol':'1.2-2' }}
+              </div>
+            </div>
+
+            <div class="item-action">
+              <span class="form-label action-spacer" aria-hidden="true">&nbsp;</span>
+              <button
+                type="button"
+                class="btn btn-danger-ghost btn-sm"
+                [disabled]="itemsArray.length <= 1"
+                [title]="itemsArray.length <= 1 ? 'At least one item is required' : 'Remove item'"
+                (click)="removeItem(i)">
+                Remove
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="summary-bar">
+        <div class="summary-meta">
+          {{ itemsArray.length }} item row(s)
+        </div>
+        <div class="grand-total">
+          <span class="grand-total-label">Grand Total</span>
+          <span class="grand-total-value mono">{{ grandTotal() | currency:'INR':'symbol':'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a routerLink="/orders" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="spinner spinner-sm" aria-hidden="true"></span>
+          <span>Submitting Order...</span>
+        } @else {
+          <span>Submit Order</span>
+        }
+      </button>
+    </div>
+  </form>
+</section>
